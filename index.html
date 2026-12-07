@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écosystème IA Beautytap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : dossier de soutenance clair et assuré, ton comité de direction, rien de superflu.
+   IDEA   : la fiche « gamme » d'une marque de soin : quatre agents présentés comme une gamme cohérente.
+   PICTURE: le schéma de l'écosystème, grand, relié au tableau (survol d'un agent = mise en avant des deux côtés).
+   COLOUR and TYPE : blanc, encre ardoise, vert eucalyptus dominant (soin naturel), corail pour l'humain et l'urgence ; Plus Jakarta Sans + Inter.
+   LAYOUT : titre court, schéma dès le premier écran, tableau des agents, missions, critères, pitch, comité. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0d1312);--ink:light-dark(#15201e,#e8f0ee);--muted:light-dark(#4f5e5b,#a3b4b0);
+ --rose:light-dark(#0b6b61,#4fd1bf);--rose-ink:light-dark(#ffffff,#06201c);--rose-soft:light-dark(#e2f3ef,#12322d);
+ --nude:light-dark(#f3f6f5,#131b1a);--nude2:light-dark(#e4ecea,#1f2b29);--line:light-dark(#dbe4e2,#283533);
+ --hum:light-dark(#15201e,#e8f0ee);--hum-ink:light-dark(#ffffff,#0d1312);
+ --hot:light-dark(#c8441b,#ff8a60);--hot-ink:light-dark(#ffffff,#2a0d03);
+ --ease:cubic-bezier(.23,1,.32,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto;display:grid;gap:24px}
+.nude{background:var(--nude)}
+.top{padding-block:clamp(28px,3.5vw,48px)}
+.top .in{gap:14px}
+h1,h2,h3{font-family:"Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif;font-weight:800;line-height:1.12;text-wrap:balance;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(30px,3.8vw,46px);max-width:28ch}
+h2{font-size:clamp(26px,3vw,34px)}
+h3{font-size:20px;line-height:1.2}
+p{margin:0}
+.lede{font-size:17px;max-width:66ch;color:var(--muted)}
+.lede b{color:var(--ink);font-weight:600}
+.sub{color:var(--muted);max-width:70ch}
+/* navigation */
+nav{position:relative;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:saturate(1.4) blur(8px)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;transition:background-color .2s ease,color .2s ease}
+nav a:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+@media(hover:hover) and (pointer:fine){nav a:hover{background:var(--nude);color:var(--ink)}}
+@media(min-width:900px){nav{position:sticky;top:0}}
+/* schéma */
+figure{margin:0;display:grid;gap:16px}
+.scroll{overflow-x:auto}
+.hint{display:none;font-size:13px;color:var(--muted)}
+.dia{display:block;width:100%;min-width:860px;height:auto;color:var(--ink)}
+.dia text{font-family:"Inter",Arial,sans-serif;fill:currentColor}
+.dia .src{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.dia .ag{fill:var(--bg);stroke:var(--rose);stroke-width:2;transition:fill .2s ease}
+.dia .pil{fill:var(--rose)}
+.dia .pil-t{fill:var(--rose-ink)!important}
+.dia .hum{fill:var(--hum)}
+.dia .hum-t{fill:var(--hum-ink)!important}
+.dia .grp{fill:none;stroke:var(--rose);stroke-dasharray:4 5;stroke-width:1.2;opacity:.55}
+.dia .doc{fill:var(--nude2);stroke:var(--line)}
+.dia .ln{fill:none;stroke:currentColor;stroke-width:1.6}
+.dia .alert{fill:none;stroke:var(--hot);stroke-width:2;stroke-dasharray:7 5}
+.dia .lab{font-size:12px;fill:var(--muted)!important}
+.dia .rose{fill:var(--rose)!important}
+.dia .hot{fill:var(--hot)!important}
+.dia .cp{fill:var(--hot);stroke:var(--bg);stroke-width:3}
+.dia .cp-t{fill:var(--hot-ink)!important;font-weight:700;font-size:13px}
+.dia [data-a]{cursor:pointer;transition:opacity .25s var(--ease)}
+.dia [data-a]:focus{outline:none}
+.dia [data-a]:focus-visible .ag,.dia [data-a]:focus-visible .pil{stroke:var(--ink);stroke-width:3}
+.dia[data-hl] [data-a]:not(.on){opacity:.28}
+.dia [data-a].on .ag{fill:var(--rose-soft)}
+figcaption{font-size:15px;color:var(--muted);max-width:88ch}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding-top:20px;border-top:1px solid var(--line)}
+.legend div{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;font-size:14.5px;color:var(--muted)}
+.legend b{display:block;color:var(--ink)}
+.cpd{width:26px;height:26px;border-radius:50%;background:var(--hot);color:var(--hot-ink);font-weight:700;display:grid;place-items:center;font-size:13px}
+.cpd svg{width:14px;height:14px}
+/* tableau des agents */
+.agents{width:100%;border-collapse:collapse;font-size:15.5px}
+.agents th{text-align:left;font-weight:600;font-size:13.5px;color:var(--muted);padding:0 16px 12px;border-bottom:2px solid var(--ink)}
+.agents td{padding:20px 16px;border-bottom:1px solid var(--line);vertical-align:top;transition:background-color .2s ease}
+.agents th:first-child,.agents td:first-child{padding-left:12px}
+.agents td:first-child{width:17%}
+.agents tr.on td{background:var(--bg);box-shadow:inset 0 2px 0 var(--rose),inset 0 -2px 0 var(--rose)}
+.agents tbody tr{cursor:default}
+.who{display:flex;gap:12px;align-items:center}
+.who svg{width:22px;height:22px;flex:none}
+.who b{font-family:"Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif;font-size:20px;color:var(--rose);line-height:1}
+.who small{display:block;font-size:13px;color:var(--muted);margin-top:4px;font-family:"Inter",Arial,sans-serif}
+.agents td:last-child{font-weight:600}
+.note{font-size:14px;color:var(--muted)}
+/* missions */
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}
+.map{width:100%;border-collapse:collapse;font-size:15px}
+.map td{padding:13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.map td+td{padding-left:16px;text-align:right}
+.map tr:first-child td{border-top:2px solid var(--ink)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--rose);color:var(--rose-ink);white-space:nowrap;margin:1px 0}
+.tag.h{background:var(--hum);color:var(--hum-ink)}
+.ruled{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.ruled li{padding:14px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:15px}
+.ruled li b{color:var(--ink);display:block;font-size:16px}
+/* critères */
+.check{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.check li{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:15px}
+.check svg{width:20px;height:20px;margin-top:2px;color:var(--rose)}
+.check b{display:block;color:var(--ink);font-size:16px}
+/* pitch */
+.pitch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.pitch article{padding:24px 0;display:grid;gap:12px;align-content:start}
+.pitch article+article{border-left:1px solid var(--line);padding-left:clamp(24px,3vw,48px)}
+.pitch article:first-child{padding-right:clamp(24px,3vw,48px)}
+.min{font-size:14px;font-weight:700;color:var(--rose)}
+.say{font-size:clamp(17px,1.4vw,18.5px);line-height:1.65;font-weight:500}
+.say b{color:var(--rose)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.btn{font:600 15px/1 "Inter",Arial,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--hum);color:var(--hum-ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .16s var(--ease),background-color .2s ease}
+.btn svg{width:16px;height:16px}
+.btn:active{transform:scale(.97)}
+.btn.ok{background:var(--rose);color:var(--rose-ink)}
+@media(hover:hover) and (pointer:fine){.btn:not(.ok):hover{background:var(--rose);color:var(--rose-ink)}}
+/* comité */
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.qa div{padding:22px 0;border-top:1px solid var(--line);display:grid;gap:10px;align-content:start}
+.qa div:nth-child(-n+2){border-top:2px solid var(--ink)}
+.qa p{color:var(--muted)}
+.qa p b{color:var(--ink)}
+footer{font-size:14px;color:var(--muted)}
+footer .in{border-top:1px solid var(--line);padding-top:20px}
+/* CTA */
+.cta{font:600 14px/1 "Inter",Arial,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--rose);background:transparent;color:var(--rose);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:transform .16s var(--ease),background-color .2s ease,color .2s ease}
+.cta svg{width:15px;height:15px;transition:transform .25s var(--ease)}
+.cta:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.cta:hover{background:var(--rose);color:var(--rose-ink)}.cta[data-go=dia]:hover svg{transform:translateY(-2px)}.cta[data-go=tab]:hover svg{transform:translateY(2px)}}
+.agents .cta{margin-top:14px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctas span{font-size:14px;font-weight:600;color:var(--muted);margin-right:4px}
+nav a.cur{background:var(--rose-soft);color:var(--rose)}
+/* animations : apparition au défilement, circuit d'urgence, repère après un saut */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes flow{to{stroke-dashoffset:-24}}
+@keyframes flash{0%,100%{box-shadow:inset 0 0 0 0 transparent}25%,70%{box-shadow:inset 0 0 0 3px var(--rose)}}
+@keyframes glow{0%,100%{stroke-width:2}25%,70%{stroke-width:5}}
+@media(prefers-reduced-motion:no-preference){
+ .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease-out,transform .7s var(--ease);transition-delay:var(--d,0s)}
+ .js .rv.vis{opacity:1;transform:none}
+ .js .dia [data-s]{opacity:0}
+ .dia.go [data-s]{animation:rise .55s var(--ease) both}
+ .dia.go [data-s="2"]{animation-delay:.14s}.dia.go [data-s="3"]{animation-delay:.28s}.dia.go [data-s="4"]{animation-delay:.42s}.dia.go [data-s="5"]{animation-delay:.56s}.dia.go [data-s="6"]{animation-delay:.7s}
+ .dia .alert{animation:flow 1.4s linear infinite}
+ .agents tr.flash td{animation:flash 1.6s var(--ease)}
+ .dia [data-a].flash rect{animation:glow 1.6s var(--ease)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(max-width:900px){.legend,.cols,.qa,.check,.pitch{grid-template-columns:minmax(0,1fr)}.legend{gap:14px}
+ .pitch article+article{border-left:0;padding-left:0;border-top:1px solid var(--line)}.pitch article:first-child{padding-right:0}
+ .qa div:nth-child(2){border-top:1px solid var(--line)}}
+@media(max-width:600px){.hint{display:block}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:14px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0!important;padding-inline-start:9em!important;text-align:start;width:auto!important}.stack td:first-child{padding-inline-start:0!important;padding-bottom:10px!important}.stack td:first-child::before{display:none}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--muted);font-weight:600;font-size:13px}.stack td:empty{display:none}}
+</style><script>document.documentElement.classList.add("js");new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band nude top">
+ <div class="in">
+  <h1>L'écosystème IA de Beautytap&nbsp;: quatre agents, le Brand Manager garde la main</h1>
+  <p class="lede">Trois agents spécialistes analysent chacun <b>un type d'information</b> : le marché, la voix des clientes, les ventes. Un quatrième, Pilote, assemble leurs résultats en <b>un seul dossier chaque lundi</b>. Trois validations humaines encadrent le tout, pour environ <b>14 h libérées par semaine</b>*.</p>
+ </div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+ <a href="#schema">Schéma</a><a href="#agents">Les 4 agents</a><a href="#missions">Missions couvertes</a><a href="#criteres">Critères</a><a href="#pitch">Pitch</a><a href="#comite">Questions du comité</a>
+</div></nav>
+
+<section class="band" id="schema">
+ <div class="in">
+  <h2>Comment les agents collaborent</h2>
+  <figure>
+   <p class="hint">Faites glisser le schéma pour le voir en entier.</p>
+   <div class="scroll">
+   <svg class="dia" id="dia" viewBox="0 0 1160 580" role="img" aria-label="Le Brand Manager cadre les objectifs. Trois agents spécialistes, Radar, Écho et Pulse, collectent leurs informations et transmettent des fiches sourcées à Pilote, qui les croise et produit un dossier hebdomadaire. Le Brand Manager le valide avant de transmettre la recommandation à la direction. Les alertes critiques remontent directement au Brand Manager.">
+    <defs>
+     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="hot"/></marker>
+    </defs>
+    <g data-s="1">
+     <rect class="hum" x="430" y="20" width="300" height="66" rx="12"/>
+     <text class="hum-t" x="580" y="47" text-anchor="middle" font-size="16" font-weight="700">Brand Manager · cadre</text>
+     <text class="hum-t" x="580" y="68" text-anchor="middle" font-size="12">objectifs, cibles, concurrents, KPIs du lancement</text>
+     <circle class="cp" cx="430" cy="22" r="14"/><text class="cp-t" x="430" y="27" text-anchor="middle">1</text>
+     <path class="ln" d="M580 86V108H410V124" marker-end="url(#ar)"/>
+     <text class="lab" x="495" y="102" text-anchor="middle">brief &amp; priorités</text>
+    </g>
+    <g data-s="2">
+     <text class="lab" x="20" y="136">Informations</text>
+     <rect class="src" x="20" y="150" width="180" height="80" rx="10"/>
+     <text x="110" y="184" text-anchor="middle" font-size="14" font-weight="600">Web &amp; concurrents</text>
+     <text class="lab" x="110" y="204" text-anchor="middle">sites, presse pro, réseaux</text>
+     <rect class="src" x="20" y="300" width="180" height="80" rx="10"/>
+     <text x="110" y="334" text-anchor="middle" font-size="14" font-weight="600">Voix des clientes</text>
+     <text class="lab" x="110" y="354" text-anchor="middle">avis, SAV, social, enquêtes</text>
+     <rect class="src" x="20" y="450" width="180" height="80" rx="10"/>
+     <text x="110" y="484" text-anchor="middle" font-size="14" font-weight="600">Ventes internes</text>
+     <text class="lab" x="110" y="504" text-anchor="middle">sell-out, e-shop, CRM</text>
+     <path class="ln" d="M200 190H278" marker-end="url(#ar)"/>
+     <path class="ln" d="M200 340H278" marker-end="url(#ar)"/>
+     <path class="ln" d="M200 490H278" marker-end="url(#ar)"/>
+     <text class="lab" x="239" y="182" text-anchor="middle">collecte</text>
+    </g>
+    <g data-s="3">
+     <rect class="grp" x="264" y="124" width="292" height="430" rx="16"/>
+     <g data-a="radar" tabindex="0" role="button" aria-label="Radar">
+      <rect class="ag" x="280" y="140" width="260" height="100" rx="12"/>
+      <text class="rose" x="300" y="170" font-size="19" font-weight="700">Radar</text>
+      <text x="300" y="192" font-size="13">Veille marché &amp; concurrence</text>
+      <text class="lab" x="300" y="214">→ alertes + benchmark hebdo</text>
+     </g>
+     <g data-a="echo" tabindex="0" role="button" aria-label="Écho">
+      <rect class="ag" x="280" y="290" width="260" height="100" rx="12"/>
+      <text class="rose" x="300" y="320" font-size="19" font-weight="700">Écho</text>
+      <text x="300" y="342" font-size="13">Voix des consommatrices</text>
+      <text class="lab" x="300" y="364">→ baromètre des attentes</text>
+     </g>
+     <g data-a="pulse" tabindex="0" role="button" aria-label="Pulse">
+      <rect class="ag" x="280" y="440" width="260" height="100" rx="12"/>
+      <text class="rose" x="300" y="470" font-size="19" font-weight="700">Pulse</text>
+      <text x="300" y="492" font-size="13">Performance &amp; reporting</text>
+      <text class="lab" x="300" y="514">→ tableau de bord + écarts</text>
+     </g>
+     <path class="ln" d="M320 240V288" marker-end="url(#ar)"/>
+     <text class="lab" x="330" y="269">promesses concurrentes à tester</text>
+     <path class="ln" d="M500 440V392" marker-end="url(#ar)"/>
+     <text class="lab" x="490" y="419" text-anchor="end">écarts de ventes à expliquer</text>
+    </g>
+    <g data-s="4">
+     <path class="alert" d="M540 205H1040V256" marker-end="url(#arr)"/>
+     <text class="lab hot" x="790" y="197" text-anchor="middle" font-weight="600">alerte critique, sous 24 h</text>
+     <path class="ln" d="M540 225L638 300" marker-end="url(#ar)"/>
+     <path class="ln" d="M540 340H638" marker-end="url(#ar)"/>
+     <path class="ln" d="M540 470L638 380" marker-end="url(#ar)"/>
+     <text class="lab" x="589" y="332" text-anchor="middle">fiches</text>
+     <text class="lab" x="589" y="358" text-anchor="middle">sourcées</text>
+    </g>
+    <g data-s="5">
+     <g data-a="pilote" tabindex="0" role="button" aria-label="Pilote">
+      <rect class="pil" x="640" y="240" width="220" height="200" rx="14"/>
+      <text class="pil-t" x="660" y="274" font-size="21" font-weight="700">Pilote</text>
+      <text class="pil-t" x="660" y="296" font-size="13">Coordination &amp; synthèse</text>
+      <text class="pil-t" x="660" y="330" font-size="12">· croise les trois fiches</text>
+      <text class="pil-t" x="660" y="352" font-size="12">· contrôle sources &amp; cohérence</text>
+      <text class="pil-t" x="660" y="374" font-size="12">· tient le rétroplanning</text>
+      <text class="pil-t" x="660" y="396" font-size="12">· prépare CR &amp; relances</text>
+      <text class="pil-t" x="660" y="418" font-size="12">· rédige le dossier hebdo</text>
+     </g>
+     <path class="ln" d="M750 442V478" marker-start="url(#ar)" marker-end="url(#ar)"/>
+     <rect class="doc" x="640" y="480" width="220" height="64" rx="10"/>
+     <text x="750" y="507" text-anchor="middle" font-size="13" font-weight="600">Base documentaire</text>
+     <text class="lab" x="750" y="527" text-anchor="middle">briefs, versions, historique</text>
+    </g>
+    <g data-s="6">
+     <path class="ln" d="M860 340H938" marker-end="url(#ar)"/>
+     <text class="lab" x="899" y="330" text-anchor="middle">dossier</text>
+     <text class="lab" x="899" y="358" text-anchor="middle">lundi 9 h</text>
+     <rect class="hum" x="940" y="260" width="200" height="160" rx="14"/>
+     <text class="hum-t" x="1040" y="300" text-anchor="middle" font-size="16" font-weight="700">Brand Manager</text>
+     <text class="hum-t" x="1040" y="322" text-anchor="middle" font-size="13">valide</text>
+     <text class="hum-t" x="1040" y="352" text-anchor="middle" font-size="12">vérifie, corrige,</text>
+     <text class="hum-t" x="1040" y="370" text-anchor="middle" font-size="12">interprète, arbitre</text>
+     <text class="hum-t" x="1040" y="388" text-anchor="middle" font-size="12">et formule la reco</text>
+     <circle class="cp" cx="940" cy="262" r="14"/><text class="cp-t" x="940" y="267" text-anchor="middle">2</text>
+     <path class="ln" d="M1040 420V478" marker-end="url(#ar)"/>
+     <text class="lab" x="1050" y="454">reco validée</text>
+     <rect class="hum" x="940" y="480" width="200" height="64" rx="12"/>
+     <text class="hum-t" x="1040" y="508" text-anchor="middle" font-size="15" font-weight="700">Direction marketing</text>
+     <text class="hum-t" x="1040" y="528" text-anchor="middle" font-size="12">décide go / ajustements</text>
+     <circle class="cp" cx="940" cy="482" r="14"/><text class="cp-t" x="940" y="487" text-anchor="middle">3</text>
+    </g>
+   </svg>
+   </div>
+   <figcaption>Chaque spécialiste a sa propre source, donc aucun doublon. Ils s'échangent deux informations ciblées, et seul Pilote assemble. Le circuit en pointillé sert aux urgences : rupture, lancement concurrent, bad buzz.</figcaption>
+   <div class="ctas"><span>Voir la fiche détaillée de</span><button class="cta" type="button" data-go="tab" data-a="radar">Radar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button><button class="cta" type="button" data-go="tab" data-a="echo">Écho <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button><button class="cta" type="button" data-go="tab" data-a="pulse">Pulse <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button><button class="cta" type="button" data-go="tab" data-a="pilote">Pilote <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button></div>
+   <div class="legend">
+    <div><span class="cpd">1</span><span><b>Cadrage</b>Le Brand Manager fixe objectifs, périmètre et KPIs.</span></div>
+    <div><span class="cpd">2</span><span><b>Validation du dossier</b>Il vérifie, corrige et formule la recommandation.</span></div>
+    <div><span class="cpd">3</span><span><b>Décision</b>La direction marketing tranche. L'IA n'arbitre jamais seule.</span></div>
+    <div><span class="cpd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span><b>Garde-fou permanent</b>Aucun envoi externe sans accord du Brand Manager.</span></div>
+   </div>
+  </figure>
+ </div>
+</section>
+
+<section class="band nude" id="agents">
+ <div class="in">
+  <h2>Le tableau de définition des agents</h2>
+  <table class="agents stack" id="tab">
+   <thead><tr><th>Agent</th><th>Mission</th><th>Informations utilisées</th><th>Actions réalisées</th><th>Livrable attendu</th></tr></thead>
+   <tbody>
+    <tr data-a="radar">
+     <td><div class="who"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--rose)" stroke-width="2"/></svg><b>Radar<small>Veille &amp; benchmark</small></b></div><button class="cta" type="button" data-go="dia" data-a="radar">Voir dans le schéma <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></td>
+     <td>Repérer ce que font les concurrents et ce qui monte sur le marché du soin.</td>
+     <td>Sites des marques et enseignes, presse pro, réseaux sociaux concurrents.</td>
+     <td>Surveiller, vérifier la source, comparer prix et promesses, classer par urgence.</td>
+     <td>Alertes urgentes + benchmark chaque semaine</td>
+    </tr>
+    <tr data-a="echo">
+     <td><div class="who"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--rose)" stroke-width="2"/></svg><b>Écho<small>Voix des clientes</small></b></div><button class="cta" type="button" data-go="dia" data-a="echo">Voir dans le schéma <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></td>
+     <td>Comprendre ce que les clientes attendent, aiment et reprochent.</td>
+     <td>Avis en ligne, messages au SAV, réseaux sociaux, enquêtes clients.</td>
+     <td>Regrouper les avis par thème (texture, packaging, prix), mesurer leur poids.</td>
+     <td>Baromètre des attentes chaque semaine</td>
+    </tr>
+    <tr data-a="pulse">
+     <td><div class="who"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--rose)" stroke-width="2"/></svg><b>Pulse<small>Performance &amp; reporting</small></b></div><button class="cta" type="button" data-go="dia" data-a="pulse">Voir dans le schéma <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></td>
+     <td>Suivre les ventes de la gamme et signaler les écarts avec les objectifs.</td>
+     <td>Ventes magasins et e-shop, CRM, ruptures de stock par enseigne.</td>
+     <td>Consolider les chiffres, calculer les KPIs, comparer aux objectifs.</td>
+     <td>Tableau de bord quotidien pendant le lancement</td>
+    </tr>
+    <tr data-a="pilote">
+     <td><div class="who"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="var(--rose)"/></svg><b>Pilote<small>Coordination &amp; synthèse</small></b></div><button class="cta" type="button" data-go="dia" data-a="pilote">Voir dans le schéma <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></td>
+     <td>Assembler les trois analyses et organiser le lancement.</td>
+     <td>Résultats de Radar, Écho et Pulse ; planning ; comptes rendus ; documents.</td>
+     <td>Croiser les résultats, contrôler les sources, préparer CR et relances.</td>
+     <td>Dossier de décision chaque lundi</td>
+    </tr>
+   </tbody>
+  </table>
+  <p class="note">Aucun agent ne décide : tous les livrables passent par le Brand Manager avant utilisation (voir le schéma).</p>
+ </div>
+</section>
+
+<section class="band" id="missions">
+ <div class="in">
+  <h2>Chaque mission du Brand Manager a un seul responsable</h2>
+  <div class="cols">
+   <table class="map">
+    <tbody>
+     <tr><td>Veille concurrentielle et tendances</td><td><span class="tag">Radar</span></td></tr>
+     <tr><td>Analyse des ventes et performances</td><td><span class="tag">Pulse</span></td></tr>
+     <tr><td>Retours et attentes consommateurs</td><td><span class="tag">Écho</span></td></tr>
+     <tr><td>Préparation du lancement</td><td><span class="tag">Pilote</span></td></tr>
+     <tr><td>Reporting et recommandations</td><td><span class="tag">Pulse</span> <span class="tag">Pilote</span> <span class="tag h">Humain</span></td></tr>
+     <tr><td>Gestion documentaire et coordination</td><td><span class="tag">Pilote</span></td></tr>
+    </tbody>
+   </table>
+   <ul class="ruled">
+    <li><b>Veille et benchmark fusionnés dans Radar</b>Mêmes sources, mêmes concurrents : deux agents chercheraient la même chose.</li>
+    <li><b>Écho ajouté depuis la séance 1</b>Pour un lancement, les avis disent si la gamme plaît avant que les ventes ne le confirment.</li>
+    <li><b>Pas de 5e agent pour le suivi du lancement</b>Pulse suit les ventes, Écho les premiers avis, Pilote le planning.</li>
+    <li><b>La gestion documentaire rejoint Pilote</b>Seule, elle ne justifie pas un agent ; elle devient la mémoire du système.</li>
+    <li><b>La stratégie reste humaine</b>Les agents constatent, le Brand Manager recommande, la direction décide.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band nude" id="criteres">
+ <div class="in">
+  <h2>Les critères de réussite, vérifiés</h2>
+  <ul class="check" id="check"></ul>
+ </div>
+</section>
+
+<section class="band" id="pitch">
+ <div class="in">
+  <div class="bar"><h2>Le pitch en deux minutes</h2><button class="btn" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copier le pitch</span></button></div>
+  <div class="pitch">
+   <article><span class="min">Minute 1 · les agents</span>
+    <p class="say">« Pour le lancement de la gamme, le Brand Manager a besoin de trois réponses : que fait le marché, qu'en pensent les clientes, et est-ce que ça se vend. Nous avons donc recruté un agent par question : <b>Radar</b> surveille les concurrents et les tendances, <b>Écho</b> écoute les avis et le SAV, <b>Pulse</b> suit les ventes et les ruptures. Le quatrième, <b>Pilote</b>, ne cherche rien lui-même : il assemble, vérifie les sources et tient le planning du lancement. Quatre agents, chacun avec sa propre source, donc aucun doublon. »</p></article>
+   <article><span class="min">Minute 2 · la collaboration</span>
+    <p class="say">« Tout part du Brand Manager, qui fixe les objectifs. Les trois spécialistes envoient des fiches datées et sourcées à Pilote, et s'échangent deux infos : Radar transmet à Écho les promesses concurrentes à tester dans les avis, Pulse demande à Écho d'expliquer une baisse de ventes. Chaque lundi, Pilote livre un seul dossier : trois constats, trois risques, les options. Le Brand Manager le valide et en fait une recommandation pour la direction, qui décide. En cas d'urgence, une alerte remonte directement en moins de 24 h. Résultat : environ 14 heures par semaine rendues à la stratégie. »</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="band nude" id="comite">
+ <div class="in">
+  <h2>Nos réponses au comité de direction</h2>
+  <div class="qa">
+   <div><h3>Pourquoi quatre agents plutôt que deux ?</h3><p>Avec deux agents, l'un mélangerait sources publiques, avis clients et chiffres de ventes confidentiels : <b>impossible de contrôler leur fiabilité ou de protéger les données sensibles</b>. Et nous n'en avons pas mis cinq : veille et benchmark sont fusionnés, le suivi du lancement et la documentation sont absorbés. Quatre, c'est un agent par type d'information, plus un chef d'orchestre.</p></div>
+   <div><h3>Comment vérifiez-vous la qualité des informations ?</h3><p>Chaque fiche indique <b>sa source, sa date et un niveau de confiance</b> ; sans source, l'info est écartée. Pilote signale les contradictions entre agents au lieu de les lisser. Pulse rapproche ses chiffres des totaux officiels. Le Brand Manager vérifie un échantillon chaque semaine, et nous suivons le taux de corrections pour repérer un agent qui dérive.</p></div>
+   <div><h3>Quel agent apporte le plus de valeur ?</h3><p>En temps gagné, <b>Pulse</b> (environ 6 h par semaine de tâches répétitives). Mais pour ce lancement, la valeur décisive vient d'<b>Écho</b> : les avis disent si la gamme plaît des semaines avant les chiffres de ventes, ce qui laisse le temps d'ajuster le discours ou l'activation.</p></div>
+   <div><h3>Qui valide les recommandations avant leur utilisation ?</h3><p><b>Le Brand Manager, toujours</b> : les agents produisent des constats, pas des décisions. La direction marketing tranche. Toute allégation produit passe en plus par le réglementaire, et aucun message ne part vers une agence ou une enseigne sans accord.</p></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="in"><p>* Estimations indicatives tirées de la semaine type de 35 h analysée en séance 1 (répartition fictive) : Pulse ≈ 6 h, Pilote ≈ 3,5 h, Radar ≈ 2,5 h, Écho ≈ 2,5 h. Prochaine étape, séance 3 : configurer Radar en détail (sources, fréquence, critères, mémoire).</p></div></footer>
+
+<script>
+{
+ const crit=[
+  ["Mission précise et utile","Une source d'information et un livrable par agent."],
+  ["Pas de travail en double","Chaque mission du Brand Manager a un seul responsable."],
+  ["Informations qui circulent","Fiches sourcées vers Pilote, deux échanges ciblés, une base commune."],
+  ["Livrables exploitables","Un dossier par semaine au lieu de dix fichiers ; alertes seulement si urgent."],
+  ["Validations humaines identifiées","Cadrage, validation du dossier, décision de la direction, envois externes."],
+  ["Priorités marketing respectées","Tout est orienté vers la réussite du lancement de la gamme."],
+  ["Simple à mettre en œuvre","Quatre agents, un rythme fixe (quotidien pour Radar et Pulse, hebdo pour Écho et Pilote)."]
+ ];
+ const ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>';
+ document.getElementById('check').innerHTML=crit.map(([t,d])=>`<li>${ic}<span><b>${t}</b>${d}</span></li>`).join('');
+
+ const dia=document.getElementById('dia'),rows=[...document.querySelectorAll('#tab tbody tr')],nodes=[...dia.querySelectorAll('[data-a]')];
+ const hl=a=>{if(a)dia.dataset.hl=a;else delete dia.dataset.hl;
+  for(const el of [...rows,...nodes])el.classList.toggle('on',!!a&&el.dataset.a===a)};
+ for(const el of [...rows,...nodes]){
+  el.addEventListener('mouseenter',()=>hl(el.dataset.a));
+  el.addEventListener('mouseleave',()=>hl(null));
+ }
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let ft;
+ const goTo=(a,where)=>{
+  const tgt=where==='dia'?dia:rows.find(x=>x.dataset.a===a);
+  tgt.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'});
+  const marks=[rows.find(x=>x.dataset.a===a),nodes.find(x=>x.dataset.a===a)];
+  marks.forEach(m=>m.classList.remove('flash'));void dia.getBBox();
+  clearTimeout(ft);hl(a);marks.forEach(m=>m.classList.add('flash'));
+  ft=setTimeout(()=>{hl(null);marks.forEach(m=>m.classList.remove('flash'))},1800);
+ };
+ for(const n of nodes){
+  n.addEventListener('focus',()=>hl(n.dataset.a));n.addEventListener('blur',()=>hl(null));
+  n.addEventListener('click',()=>goTo(n.dataset.a,'tab'));
+  n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goTo(n.dataset.a,'tab')}});
+ }
+ for(const c of document.querySelectorAll('.cta'))c.addEventListener('click',()=>goTo(c.dataset.a,c.dataset.go));
+
+ /* apparition au défilement */
+ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add(e.target===dia?'go':'vis');io.unobserve(e.target)}},{rootMargin:'0px 0px -12% 0px'});
+ for(const sec of document.querySelectorAll('section .in, footer .in')){
+  [...sec.children].forEach((el,i)=>{el.classList.add('rv');el.style.setProperty('--d',Math.min(i,4)*0.08+'s');io.observe(el)});
+ }
+ document.querySelectorAll('#tab tbody tr').forEach((r,i)=>{r.classList.add('rv');r.style.setProperty('--d',(i*0.07+0.1)+'s');io.observe(r)});
+ io.observe(dia);
+
+ /* section courante dans la navigation */
+ const links=[...document.querySelectorAll('nav a')];
+ const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(l=>l.classList.toggle('cur',l.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-40% 0px -55% 0px'});
+ document.querySelectorAll('section[id]').forEach(s=>spy.observe(s));
+
+ const btn=document.getElementById('copy'),lbl=btn.querySelector('span');let t;
+ btn.addEventListener('click',async()=>{
+  const txt=[...document.querySelectorAll('.pitch article')].map(a=>a.querySelector('.min').textContent+'\n'+a.querySelector('.say').textContent).join('\n\n');
+  try{await navigator.clipboard.writeText(txt);lbl.textContent='Pitch copié';btn.classList.add('ok')}
+  catch(e){lbl.textContent='Copie impossible, sélectionnez le texte'}
+  clearTimeout(t);t=setTimeout(()=>{lbl.textContent='Copier le pitch';btn.classList.remove('ok')},2000);
+ });
+}
+</script>
+</body>
+</html>
